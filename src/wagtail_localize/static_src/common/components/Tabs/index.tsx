@@ -14,7 +14,12 @@ export interface TabsProps {
 }
 
 export const Tabs: FunctionComponent<TabsProps> = ({ tabs, children }) => {
-    const [currentTab, setCurrentTab] = React.useState(tabs[0].slug);
+    const [selectedTab, setCurrentTab] = React.useState(tabs[0].slug);
+
+    // A filter can remove the selected tab, fall back to the first one then
+    const currentTab = tabs.some((tab) => tab.slug === selectedTab)
+        ? selectedTab
+        : tabs[0].slug;
 
     return (
         <div className="w-tabs">
