@@ -407,7 +407,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": None,
                 "fieldHelpText": "",
                 "order": 1,
-                "subField": None,
+                "subFieldPath": [],
                 "widget": None,
             },
         )
@@ -419,7 +419,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": None,
                 "fieldHelpText": "",
                 "order": 6,
-                "subField": None,
+                "subFieldPath": [],
                 "widget": None,
             },
         )
@@ -431,7 +431,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": str(STREAM_TEXT_BLOCK_ID),
                 "fieldHelpText": "",
                 "order": 7,
-                "subField": None,
+                "subFieldPath": [],
                 "widget": None,
             },
         )
@@ -443,7 +443,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": str(STREAM_STRUCT_BLOCK_ID),
                 "fieldHelpText": "",
                 "order": 7,
-                "subField": "Field a",
+                "subFieldPath": ["Field a"],
                 "widget": None,
             },
         )
@@ -455,7 +455,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": str(STREAM_RICH_TEXT_BLOCK_ID),
                 "fieldHelpText": "",
                 "order": 7,
-                "subField": None,
+                "subFieldPath": [],
                 "widget": None,
             },
         )
@@ -476,7 +476,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "field": "Test richtextfield",
                 "fieldHelpText": "",
                 "order": 6,
-                "subField": None,
+                "subFieldPath": [],
                 "tab": "content",
                 "widget": {"type": "text"},
             },
@@ -497,7 +497,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "field": "Test richtextblock",
                 "fieldHelpText": "",
                 "order": 7,
-                "subField": None,
+                "subFieldPath": [],
                 "tab": "content",
                 "widget": {"type": "text"},
             },
@@ -516,7 +516,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": None,
                 "fieldHelpText": "",
                 "order": 8,
-                "subField": None,
+                "subFieldPath": [],
                 "widget": None,
             },
         )
@@ -658,8 +658,8 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
             },
         )
         self.assertEqual(
-            segments_by_content_path[orderable_page_path]["location"]["subField"],
-            "Orderable page",
+            segments_by_content_path[orderable_page_path]["location"]["subFieldPath"],
+            ["Orderable page"],
         )
 
     def test_snippet_chooser_widgets(self):
@@ -890,6 +890,24 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
             {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
         )
 
+        # Headings list every block between the top-level block and the segment
+        self.assertEqual(
+            segments_by_content_path[nested_chooser_path]["location"]["subFieldPath"],
+            ["Nested page", "Page"],
+        )
+        self.assertEqual(
+            segments_by_content_path[chooser_in_streamblock_path]["location"][
+                "subFieldPath"
+            ],
+            ["Chooser"],
+        )
+        self.assertEqual(
+            segments_by_content_path[chooser_in_structblock_in_streamblock_path][
+                "location"
+            ]["subFieldPath"],
+            ["Chooser in struct", "Page"],
+        )
+
     def test_choosers_in_listblock_in_stream_blocks(self):
         home_page_with_specific_type = self.home_page.add_child(
             instance=TestHomePage(title="Test home page", slug="test-home-page")
@@ -954,6 +972,12 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "location"
             ]["widget"],
             {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
+        )
+        self.assertEqual(
+            segments_by_content_path[chooser_in_listblock_in_streamblock_path][
+                "location"
+            ]["subFieldPath"],
+            ["Chooser in list"],
         )
 
     def test_choosers_in_structblock_in_listblock(self):
@@ -1244,7 +1268,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": None,
                 "fieldHelpText": "",
                 "order": 8,
-                "subField": None,
+                "subFieldPath": [],
                 "widget": None,
             },
         )
@@ -1713,7 +1737,7 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
                 "blockId": None,
                 "fieldHelpText": "",
                 "order": 0,
-                "subField": None,
+                "subFieldPath": [],
                 "widget": None,
             },
         )
