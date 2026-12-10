@@ -23,7 +23,7 @@ const DocumentChooser: FunctionComponent<DocumentChooserProps> = ({
         setDocumentInfo(null);
 
         if (documentId) {
-            fetch(`${adminBaseUrl}api/main/documents/${documentId}/`)
+            fetch(`${adminBaseUrl}localize/api/documents/${documentId}/`)
                 .then((response) => response.json())
                 .then(setDocumentInfo);
         }

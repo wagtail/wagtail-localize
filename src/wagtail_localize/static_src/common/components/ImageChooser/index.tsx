@@ -26,7 +26,7 @@ const ImageChooser: FunctionComponent<ImageChooserProps> = ({
         setImageInfo(null);
 
         if (imageId) {
-            fetch(`${adminBaseUrl}api/main/images/${imageId}/`)
+            fetch(`${adminBaseUrl}localize/api/images/${imageId}/`)
                 .then((response) => response.json())
                 .then(setImageInfo);
         }

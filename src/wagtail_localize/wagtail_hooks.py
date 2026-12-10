@@ -24,6 +24,7 @@ from wagtail.snippets.action_menu import ActionMenuItem as SnippetActionMenuItem
 from . import synctree  # noqa: F401
 from .models import Translation, TranslationSource
 from .views import (
+    chooser_api,
     convert,
     edit_translation,
     report,
@@ -123,6 +124,21 @@ def register_admin_urls():
             "api/snippets/<slug:app_label>/<slug:model_name>/<str:pk>/",
             snippets_api.SnippetViewSet.as_view({"get": "retrieve"}),
             name="snippets_api_detail",
+        ),
+        path(
+            "api/pages/<int:pk>/",
+            chooser_api.PageViewSet.as_view({"get": "retrieve"}),
+            name="pages_api_detail",
+        ),
+        path(
+            "api/images/<int:pk>/",
+            chooser_api.ImageViewSet.as_view({"get": "retrieve"}),
+            name="images_api_detail",
+        ),
+        path(
+            "api/documents/<int:pk>/",
+            chooser_api.DocumentViewSet.as_view({"get": "retrieve"}),
+            name="documents_api_detail",
         ),
         path(
             "reports/translations/results/",

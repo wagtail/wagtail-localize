@@ -21,7 +21,7 @@ const PageChooser: FunctionComponent<PageChooserProps> = ({
         setPageInfo(null);
 
         if (pageId) {
-            fetch(`${adminBaseUrl}api/main/pages/${pageId}/`)
+            fetch(`${adminBaseUrl}localize/api/pages/${pageId}/`)
                 .then((response) => response.json())
                 .then(setPageInfo);
         }
