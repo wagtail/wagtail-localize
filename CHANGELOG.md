@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A "Hide translated" switch in the translation editor header. It hides everything with nothing left to do: translated strings, synchronised values without a failed override, and related objects with a complete translation. Untranslated, errored and still saving segments stay in view, and so does any segment being edited. The list is filtered when the switch is flipped, so a segment translated meanwhile stays visible. The browser remembers the switch in localStorage.
+
 ## [1.15] - 2026-11-23
 
 ### Added

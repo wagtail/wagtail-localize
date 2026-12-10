@@ -5,8 +5,13 @@ import { Tabs, TabContent } from '../../../common/components/Tabs';
 
 import { EditorState, reducer } from './reducer';
 import EditorFooter from './footer';
-import EditorSegmentList from './segments';
+import EditorSegmentList, { segmentKey } from './segments';
 import EditorToolbox from './toolbox';
+import HideTranslatedSwitch, {
+    getTranslatedSegmentIds,
+    readHideTranslated,
+    storeHideTranslated,
+} from './hideTranslatedSwitch';
 import gettext from 'gettext';
 
 export interface User {
@@ -224,6 +229,43 @@ const TranslationEditor: FunctionComponent<EditorProps> = (props) => {
 
     const [state, dispatch] = React.useReducer(reducer, initialState);
 
+    // Snapshot taken when the switch is turned on (or on load, when the
+    // browser remembers it on), so a segment translated while the filter is
+    // active stays in view until the switch is flipped.
+    const [hiddenSegmentIds, setHiddenSegmentIds] =
+        React.useState<Set<string> | null>(() =>
+            readHideTranslated()
+                ? getTranslatedSegmentIds({
+                      segments: props.segments,
+                      stringTranslations,
+                      segmentOverrides,
+                      editingSegments: initialState.editingSegments,
+                  })
+                : null
+        );
+
+    const onHideTranslatedChange = (checked: boolean) => {
+        storeHideTranslated(checked);
+        if (checked) {
+            setHiddenSegmentIds(
+                getTranslatedSegmentIds({
+                    segments: props.segments,
+                    stringTranslations: state.stringTranslations,
+                    segmentOverrides: state.segmentOverrides,
+                    editingSegments: state.editingSegments,
+                })
+            );
+        } else {
+            setHiddenSegmentIds(null);
+        }
+    };
+
+    const visibleSegments = hiddenSegmentIds
+        ? props.segments.filter(
+              (segment) => !hiddenSegmentIds.has(segmentKey(segment))
+          )
+        : props.segments;
+
     // Catch user trying to navigate away with unsaved segments
     useEffect(() => {
         if (state.editingSegments.size > 0) {
@@ -246,7 +288,7 @@ const TranslationEditor: FunctionComponent<EditorProps> = (props) => {
 
     const tabData = props.tabs
         .map((tab) => {
-            const segments = props.segments.filter(
+            const segments = visibleSegments.filter(
                 (segment) => segment.location.tab == tab.slug
             );
             const translations = segments.map(
@@ -265,8 +307,15 @@ const TranslationEditor: FunctionComponent<EditorProps> = (props) => {
         })
         .filter((tab) => tab.segments.length > 0);
 
+    // Decided from all segments, not the filtered ones: switching between the
+    // tabbed and the flat layout remounts every segment and drops its draft.
+    const hasTabs =
+        props.tabs.filter((tab) =>
+            props.segments.some((segment) => segment.location.tab == tab.slug)
+        ).length > 1;
+
     let tabs = <></>;
-    if (tabData.length > 1) {
+    if (hasTabs && tabData.length > 0) {
         tabs = (
             <Tabs tabs={tabData}>
                 {tabData.map((tab) => {
@@ -300,11 +349,18 @@ const TranslationEditor: FunctionComponent<EditorProps> = (props) => {
                     <Section
                         title={`${props.sourceLocale.displayName} to ${props.locale.displayName} translation`}
                     >
-                        <EditorSegmentList
-                            {...props}
-                            {...state}
-                            dispatch={dispatch}
-                        />
+                        {visibleSegments.length > 0 ? (
+                            <EditorSegmentList
+                                {...props}
+                                {...state}
+                                segments={visibleSegments}
+                                dispatch={dispatch}
+                            />
+                        ) : (
+                            <p className="w-mt-8">
+                                {gettext('All segments are translated.')}
+                            </p>
+                        )}
                     </Section>
                 </div>
             </div>
@@ -313,6 +369,10 @@ const TranslationEditor: FunctionComponent<EditorProps> = (props) => {
 
     return (
         <>
+            <HideTranslatedSwitch
+                checked={hiddenSegmentIds !== null}
+                onChange={onHideTranslatedChange}
+            />
             {tabs}
             <EditorFooter {...props} />
         </>
