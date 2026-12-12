@@ -12,7 +12,8 @@ from rest_framework.renderers import JSONRenderer
 from wagtail.documents import get_document_model
 from wagtail.images import get_image_model
 from wagtail.images.api.fields import ImageRenditionField
-from wagtail.models import Page
+
+from wagtail_localize.models import get_page_model
 
 
 class TitledObjectSerializer(serializers.Serializer):
@@ -41,7 +42,7 @@ class PageViewSet(ChooserLookupViewSet):
     serializer_class = TitledObjectSerializer
 
     def get_queryset(self):
-        return Page.objects.all()
+        return get_page_model().objects.all()
 
 
 class ImageViewSet(ChooserLookupViewSet):
