@@ -9,11 +9,11 @@ from rest_framework import fields, serializers, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
+from wagtail.api.v2.utils import get_restricted_collection_ids
 from wagtail.documents import get_document_model
 from wagtail.images import get_image_model
 from wagtail.images.api.fields import ImageRenditionField
-
-from wagtail_localize.models import get_page_model
+from wagtail.permission_policies.pages import PagePermissionPolicy
 
 
 class TitledObjectSerializer(serializers.Serializer):
@@ -38,22 +38,35 @@ class ChooserLookupViewSet(viewsets.ReadOnlyModelViewSet):
     versioning_class = None
 
 
+class CollectionMemberLookupViewSet(ChooserLookupViewSet):
+    def get_model(self):
+        raise NotImplementedError
+
+    def get_queryset(self):
+        # Like the admin API, hide items in collections whose view restriction this
+        # request does not pass.
+        return self.get_model().objects.exclude(
+            collection__in=get_restricted_collection_ids(self.request)
+        )
+
+
 class PageViewSet(ChooserLookupViewSet):
     serializer_class = TitledObjectSerializer
 
     def get_queryset(self):
-        return get_page_model().objects.all()
+        # Like the admin API, only pages the user can reach in the page explorer.
+        return PagePermissionPolicy().explorable_instances(self.request.user)
 
 
-class ImageViewSet(ChooserLookupViewSet):
+class ImageViewSet(CollectionMemberLookupViewSet):
     serializer_class = ImageSerializer
 
-    def get_queryset(self):
-        return get_image_model().objects.all()
+    def get_model(self):
+        return get_image_model()
 
 
-class DocumentViewSet(ChooserLookupViewSet):
+class DocumentViewSet(CollectionMemberLookupViewSet):
     serializer_class = TitledObjectSerializer
 
-    def get_queryset(self):
-        return get_document_model().objects.all()
+    def get_model(self):
+        return get_document_model()
