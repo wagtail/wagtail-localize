@@ -276,6 +276,52 @@ class TestStreamBlock(blocks.StreamBlock):
         DocumentChooserBlock(),
     )
 
+    # blocks in a ListBlock in a ListBlock
+    test_struct_in_list_in_list = blocks.ListBlock(
+        blocks.ListBlock(
+            blocks.StructBlock(
+                [
+                    ("page", blocks.PageChooserBlock(required=False)),
+                    ("image", ImageChooserBlock(required=False)),
+                    ("document", DocumentChooserBlock(required=False)),
+                    (
+                        "snippet",
+                        SnippetChooserBlock(NonTranslatableSnippet, required=False),
+                    ),
+                    ("url", blocks.URLBlock(required=False)),
+                ]
+            )
+        )
+    )
+    test_struct_in_list_in_list_in_list = blocks.ListBlock(
+        blocks.ListBlock(
+            blocks.ListBlock(
+                blocks.StructBlock([("page", blocks.PageChooserBlock(required=False))])
+            )
+        )
+    )
+    test_struct_in_stream_in_list_in_list = blocks.ListBlock(
+        blocks.ListBlock(
+            blocks.StreamBlock(
+                [
+                    (
+                        "link",
+                        blocks.StructBlock(
+                            [("page", blocks.PageChooserBlock(required=False))]
+                        ),
+                    ),
+                ]
+            )
+        )
+    )
+    test_imageblock_in_list_in_list = blocks.ListBlock(blocks.ListBlock(ImageBlock()))
+    test_urlblock_in_list_in_list = blocks.ListBlock(
+        blocks.ListBlock(blocks.URLBlock())
+    )
+    test_pagechooserblock_in_list_in_list = blocks.ListBlock(
+        blocks.ListBlock(blocks.PageChooserBlock())
+    )
+
     # chooser in struct in list in stream in listblock
     test_chooser_in_struct_in_list_in_stream_in_listblock = blocks.ListBlock(
         blocks.StreamBlock(

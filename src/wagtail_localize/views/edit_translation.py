@@ -356,7 +356,7 @@ def get_segment_location_info(
 
         return {"type": "unknown"}
 
-    def widget_from_block(block, content_components=None):
+    def widget_from_block(block, content_components):
         if isinstance(block, blocks.PageChooserBlock):
             return {
                 "type": "page_chooser",
@@ -402,16 +402,14 @@ def get_segment_location_info(
         elif (
             isinstance(block, blocks.StructBlock | blocks.StreamBlock)
             and content_components
-            and isinstance(content_components, list)
         ):
             block_field_name = content_components.pop(0)
             return widget_from_block(
                 block.child_blocks.get(block_field_name), content_components
             )
         elif isinstance(block, blocks.ListBlock):
-            if content_components is not None:
-                return widget_from_block(block.child_block, content_components[1:])
-            return widget_from_block(block.child_block)
+            # every ListBlock level adds one "item" component to the field path
+            return widget_from_block(block.child_block, content_components[1:])
 
         return {"type": "unknown"}
 
@@ -422,10 +420,8 @@ def get_segment_location_info(
         if isinstance(block_type, blocks.StructBlock | blocks.StreamBlock):
             block_field_name = field_path_components[2]
             block_field = block_type.child_blocks[block_field_name].label
-            content_components = field_path_components[2:]
         elif isinstance(block_type, blocks.ListBlock):
             block_field = None
-            content_components = None
             if isinstance(
                 block_type.child_block, blocks.StructBlock | blocks.StreamBlock
             ):
@@ -433,10 +429,8 @@ def get_segment_location_info(
                 block_field = block_type.child_block.child_blocks[
                     block_field_name
                 ].label
-                content_components = field_path_components[2:]
         else:
             block_field = None
-            content_components = None
 
         return {
             "tab": tab,
@@ -445,7 +439,7 @@ def get_segment_location_info(
             "blockId": content_path_components[1],
             "fieldHelpText": "",
             "subField": block_field,
-            "widget": widget_from_block(block_type, content_components)
+            "widget": widget_from_block(block_type, field_path_components[2:])
             if widget
             else None,
         }

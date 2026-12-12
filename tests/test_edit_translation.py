@@ -1058,6 +1058,247 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
             {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
         )
 
+    def get_streamfield_widgets(self, stream_data):
+        """Saves stream_data on the page and returns {contentPath: widget} for the edit view"""
+        self.page.test_streamfield = StreamValue(
+            TestPage.test_streamfield.field.stream_block,
+            stream_data,
+            is_lazy=True,
+        )
+        self.page.save()
+        TranslationSource.update_or_create_from_instance(self.page)
+
+        response = self.client.get(
+            reverse("wagtailadmin_pages:edit", args=[self.fr_page.id])
+        )
+        self.assertEqual(response.status_code, 200)
+        props = json.loads(response.context["props"])
+        return {
+            segment["contentPath"]: segment["location"]["widget"]
+            for segment in props["segments"]
+            if segment["contentPath"].startswith("test_streamfield")
+        }
+
+    def test_choosers_in_structblock_in_listblock_in_listblock(self):
+        image = Image.objects.create(title="Test image", file=get_test_image_file())
+        document = Document.objects.create(
+            title="Test document", file=get_test_image_file()
+        )
+        snippet = NonTranslatableSnippet.objects.create(field="Snippet")
+        block_id = uuid.uuid4()
+        outer_id = uuid.uuid4()
+        inner_id = uuid.uuid4()
+
+        widgets = self.get_streamfield_widgets(
+            [
+                {
+                    "id": str(block_id),
+                    "type": "test_struct_in_list_in_list",
+                    "value": [
+                        {
+                            "id": str(outer_id),
+                            "type": "item",
+                            "value": [
+                                {
+                                    "id": str(inner_id),
+                                    "type": "item",
+                                    "value": {
+                                        "page": self.home_page.id,
+                                        "image": image.id,
+                                        "document": document.id,
+                                        "snippet": snippet.id,
+                                        "url": "https://example.com",
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ]
+        )
+
+        path = f"test_streamfield.{block_id}.{outer_id}.{inner_id}"
+        self.assertEqual(
+            widgets[f"{path}.page"],
+            {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
+        )
+        self.assertEqual(widgets[f"{path}.image"], {"type": "image_chooser"})
+        self.assertEqual(widgets[f"{path}.document"], {"type": "document_chooser"})
+        self.assertEqual(
+            widgets[f"{path}.snippet"],
+            {
+                "type": "snippet_chooser",
+                "snippet_model": {
+                    "app_label": "wagtail_localize_test",
+                    "model_name": "nontranslatablesnippet",
+                    "verbose_name": "non translatable snippet",
+                    "verbose_name_plural": "non translatable snippets",
+                },
+                "chooser_url": "/admin/snippets/choose/wagtail_localize_test/nontranslatablesnippet/",
+            },
+        )
+        self.assertEqual(widgets[f"{path}.url"], {"type": "text"})
+
+    def test_widgets_in_listblock_in_listblock_in_listblock(self):
+        block_id, l1, l2, l3 = (str(uuid.uuid4()) for _ in range(4))
+
+        widgets = self.get_streamfield_widgets(
+            [
+                {
+                    "id": block_id,
+                    "type": "test_struct_in_list_in_list_in_list",
+                    "value": [
+                        {
+                            "id": l1,
+                            "type": "item",
+                            "value": [
+                                {
+                                    "id": l2,
+                                    "type": "item",
+                                    "value": [
+                                        {
+                                            "id": l3,
+                                            "type": "item",
+                                            "value": {"page": self.home_page.id},
+                                        }
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ]
+        )
+
+        self.assertEqual(
+            widgets[f"test_streamfield.{block_id}.{l1}.{l2}.{l3}.page"],
+            {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
+        )
+
+    def test_chooser_in_structblock_in_streamblock_in_listblock_in_listblock(self):
+        block_id, outer_id, inner_id, stream_child_id = (
+            str(uuid.uuid4()) for _ in range(4)
+        )
+
+        widgets = self.get_streamfield_widgets(
+            [
+                {
+                    "id": block_id,
+                    "type": "test_struct_in_stream_in_list_in_list",
+                    "value": [
+                        {
+                            "id": outer_id,
+                            "type": "item",
+                            "value": [
+                                {
+                                    "id": inner_id,
+                                    "type": "item",
+                                    "value": [
+                                        {
+                                            "id": stream_child_id,
+                                            "type": "link",
+                                            "value": {"page": self.home_page.id},
+                                        }
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ]
+        )
+
+        path = f"test_streamfield.{block_id}.{outer_id}.{inner_id}.{stream_child_id}"
+        self.assertEqual(
+            widgets[f"{path}.page"],
+            {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
+        )
+
+    def test_imageblock_in_listblock_in_listblock(self):
+        image = Image.objects.create(title="Test image", file=get_test_image_file())
+        block_id, outer_id, inner_id = (str(uuid.uuid4()) for _ in range(3))
+
+        widgets = self.get_streamfield_widgets(
+            [
+                {
+                    "id": block_id,
+                    "type": "test_imageblock_in_list_in_list",
+                    "value": [
+                        {
+                            "id": outer_id,
+                            "type": "item",
+                            "value": [
+                                {
+                                    "id": inner_id,
+                                    "type": "item",
+                                    "value": {
+                                        "image": image.id,
+                                        "decorative": False,
+                                        "alt_text": "Alt text",
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ]
+        )
+
+        path = f"test_streamfield.{block_id}.{outer_id}.{inner_id}"
+        self.assertEqual(widgets[f"{path}.image"], {"type": "image_chooser"})
+
+    def test_simple_blocks_in_listblock_in_listblock(self):
+        text_id, text_outer, text_inner = (str(uuid.uuid4()) for _ in range(3))
+        page_id, page_outer, page_inner = (str(uuid.uuid4()) for _ in range(3))
+
+        widgets = self.get_streamfield_widgets(
+            [
+                {
+                    "id": text_id,
+                    "type": "test_urlblock_in_list_in_list",
+                    "value": [
+                        {
+                            "id": text_outer,
+                            "type": "item",
+                            "value": [
+                                {
+                                    "id": text_inner,
+                                    "type": "item",
+                                    "value": "https://example.com",
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "id": page_id,
+                    "type": "test_pagechooserblock_in_list_in_list",
+                    "value": [
+                        {
+                            "id": page_outer,
+                            "type": "item",
+                            "value": [
+                                {
+                                    "id": page_inner,
+                                    "type": "item",
+                                    "value": self.home_page.id,
+                                }
+                            ],
+                        }
+                    ],
+                },
+            ]
+        )
+
+        self.assertEqual(
+            widgets[f"test_streamfield.{text_id}.{text_outer}.{text_inner}"],
+            {"type": "text"},
+        )
+        self.assertEqual(
+            widgets[f"test_streamfield.{page_id}.{page_outer}.{page_inner}"],
+            {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
+        )
+
     def test_choosers_in_listblock(self):
         home_page_with_specific_type = self.home_page.add_child(
             instance=TestHomePage(title="Test home page", slug="test-home-page")
@@ -2708,6 +2949,59 @@ class TestEditOverrideAPIView(EditTranslationTestData, APITestCase):
         self.assertEqual(override.context, self.overridable_segment.context)
         self.assertEqual(override.locale, self.fr_locale)
         self.assertEqual(override.data_json, '"updated_by_view@example.com"')
+
+    def test_override_chooser_in_structblock_in_listblock_in_listblock(self):
+        block_id, outer_id, inner_id = (str(uuid.uuid4()) for _ in range(3))
+        self.page.test_streamfield = StreamValue(
+            TestPage.test_streamfield.field.stream_block,
+            [
+                {
+                    "id": block_id,
+                    "type": "test_struct_in_list_in_list",
+                    "value": [
+                        {
+                            "id": outer_id,
+                            "type": "item",
+                            "value": [
+                                {
+                                    "id": inner_id,
+                                    "type": "item",
+                                    "value": {
+                                        "page": self.home_page.id,
+                                        "url": "https://example.com",
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ],
+            is_lazy=True,
+        )
+        self.page.save()
+        self.page_source.update_from_db()
+
+        context_path = f"test_streamfield.{block_id}.{outer_id}.{inner_id}.page"
+        segment = OverridableSegment.objects.get(
+            source=self.page_source, context__path=context_path
+        )
+        fr_target_page = self.fr_home_page
+
+        response = self.client.put(
+            reverse(
+                "wagtail_localize:edit_override",
+                args=[self.page_translation.id, segment.id],
+            ),
+            {"value": fr_target_page.id},
+        )
+        self.assertEqual(response.status_code, 201)
+
+        self.page_translation.save_target(publish=False)
+        self.fr_page.refresh_from_db()
+        saved = self.fr_page.test_streamfield.raw_data[0]["value"][0]["value"][0][
+            "value"
+        ]
+        self.assertEqual(saved["page"], fr_target_page.id)
 
     def test_update_override_with_invalid_value(self):
         # Overrides are not currently validated on save.
