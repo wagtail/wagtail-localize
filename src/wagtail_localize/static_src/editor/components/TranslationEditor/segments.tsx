@@ -323,11 +323,13 @@ const SegmentFieldPathLabel = styled(SegmentFieldLabel)`
     font-weight: normal;
 `;
 
-// Keeps each label on one line together with the separator in front of it
+// Keeps each label together with the separator in front of it. A label moves to the
+// next row whole, and only wraps inside itself when it is wider than the whole row
 const SegmentFieldPathItem = styled.span`
     display: inline-flex;
     align-items: center;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
 
     &:last-child {
         font-weight: bold;
