@@ -10,6 +10,10 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/index.tsx:357
+msgid "All segments are translated."
+msgstr ""
+
 #: src/wagtail_localize/static_src/editor/components/TranslationEditor/footer.tsx:63
 msgid "Applying editor lock"
 msgstr ""
@@ -35,7 +39,7 @@ msgstr ""
 msgid "Change page"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/index.tsx:214
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/index.tsx:217
 #: src/wagtail_localize/static_src/editor/components/TranslationEditor/reducer.ts:159
 #: src/wagtail_localize/static_src/editor/components/TranslationEditor/reducer.ts:181
 msgid "Changed"
@@ -111,6 +115,10 @@ msgstr ""
 msgid "Fetching page information..."
 msgstr ""
 
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/hideTranslatedSwitch.tsx:98
+msgid "Hide translated"
+msgstr ""
+
 #: src/wagtail_localize/static_src/editor/components/TranslationEditor/footer.tsx:67
 msgid "Lock"
 msgstr ""
@@ -167,7 +175,7 @@ msgstr ""
 msgid "Stopping Synced translation"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/index.tsx:231
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/index.tsx:269
 msgid "There are unsaved segments. Please save or cancel them before leaving."
 msgstr ""
 

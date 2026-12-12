@@ -39,6 +39,8 @@
                 {% endif %}
             </div>
         </div>
+        {# The translation editor renders its segment filter here #}
+        <div class="w-flex w-items-center w-px-5 js-translation-editor-header-tools"></div>
     </header>
     <div class="js-translation-editor" data-props="{{ props }}">
         {# Generates the CSRF token hidden input. This is read by the JavaScript. #}
