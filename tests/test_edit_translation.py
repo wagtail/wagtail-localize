@@ -14,7 +14,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
@@ -27,6 +27,7 @@ from rest_framework.permissions import (
 from rest_framework.settings import api_settings
 from rest_framework.test import APITestCase
 from wagtail import VERSION as WAGTAIL_VERSION
+from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, TitleFieldPanel
 from wagtail.blocks import StreamValue
 from wagtail.documents.models import Document
@@ -57,6 +58,7 @@ from wagtail_localize.models import (
 )
 from wagtail_localize.strings import StringValue
 from wagtail_localize.views.edit_translation import (
+    block_label_path,
     edit_override,
     edit_string_translation,
 )
@@ -1082,6 +1084,20 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
             {"type": "page_chooser", "allowed_page_types": [PAGE_MODEL_NAME]},
         )
 
+        # List items add no heading of their own, the blocks inside them do
+        self.assertEqual(
+            segments_by_content_path[chooser_in_struct_in_listblock]["location"][
+                "subFieldPath"
+            ],
+            ["Page"],
+        )
+        self.assertEqual(
+            segments_by_content_path[chooser_in_struct_in_list_in_stream_in_listblock][
+                "location"
+            ]["subFieldPath"],
+            ["List", "Page"],
+        )
+
     def test_choosers_in_listblock(self):
         home_page_with_specific_type = self.home_page.add_child(
             instance=TestHomePage(title="Test home page", slug="test-home-page")
@@ -1792,6 +1808,16 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
         )
         self.assertEqual(response.status_code, 200)
 
+        props = json.loads(response.context["props"])
+        sub_field_paths = {
+            segment["source"]: segment["location"]["subFieldPath"]
+            for segment in props["segments"]
+            if segment["type"] == "string"
+        }
+        self.assertEqual(sub_field_paths["Nav"], ["Label"])
+        # The nested inline's relation has no verbose name, so it gets no heading
+        self.assertEqual(sub_field_paths["SubNav"], [])
+
     def test_resync_nested_snippet_translation_keeps_locale(self):
         # This tests the implementation of `wagtail_localize.fields._update_descendants_locale`
         # Re-syncing a translation whose nested tree already exists must keep the
@@ -1861,6 +1887,105 @@ class TestGetEditTranslationView(EditTranslationTestData, TestCase):
         self.assertEqual(
             props["links"]["convertToAliasUrl"],
             reverse("wagtail_localize:convert_to_alias", args=[de_page.id]),
+        )
+
+
+class TestBlockLabelPath(SimpleTestCase):
+    """
+    Segment headings in the translation editor: the labels of the blocks between a
+    top-level StreamField block and the segment, outermost first.
+    """
+
+    def test_lists_every_nested_block_label_outermost_first(self):
+        block = blocks.StructBlock(
+            [
+                (
+                    "section",
+                    blocks.StreamBlock(
+                        [("quote", blocks.StructBlock([("text", blocks.CharBlock())]))]
+                    ),
+                )
+            ]
+        )
+
+        self.assertEqual(
+            block_label_path(block, ["section", "quote", "text"]),
+            ["Section", "Quote", "Text"],
+        )
+
+    def test_empty_path_has_no_labels(self):
+        block = blocks.StructBlock([("title", blocks.CharBlock())])
+
+        self.assertEqual(block_label_path(block, []), [])
+
+    def test_capitalises_custom_labels(self):
+        block = blocks.StructBlock(
+            [
+                ("title", blocks.CharBlock(label="main title")),
+                ("summary", blocks.CharBlock(label=gettext_lazy("short summary"))),
+            ]
+        )
+
+        self.assertEqual(block_label_path(block, ["title"]), ["Main title"])
+        self.assertEqual(block_label_path(block, ["summary"]), ["Short summary"])
+
+    def test_list_items_add_no_label(self):
+        block = blocks.ListBlock(blocks.StructBlock([("page", blocks.CharBlock())]))
+
+        self.assertEqual(block_label_path(block, ["item", "page"]), ["Page"])
+
+    def test_list_of_leaf_blocks_has_no_labels(self):
+        block = blocks.ListBlock(blocks.CharBlock())
+
+        self.assertEqual(block_label_path(block, ["item"]), [])
+
+    def test_stream_in_struct_in_list(self):
+        block = blocks.ListBlock(
+            blocks.StructBlock(
+                [("body", blocks.StreamBlock([("heading", blocks.CharBlock())]))]
+            )
+        )
+
+        self.assertEqual(
+            block_label_path(block, ["item", "body", "heading"]),
+            ["Body", "Heading"],
+        )
+
+    def test_list_in_stream_in_list(self):
+        block = blocks.ListBlock(
+            blocks.StreamBlock(
+                [
+                    (
+                        "links",
+                        blocks.ListBlock(
+                            blocks.StructBlock([("page", blocks.CharBlock())])
+                        ),
+                    )
+                ]
+            )
+        )
+
+        self.assertEqual(
+            block_label_path(block, ["item", "links", "item", "page"]),
+            ["Links", "Page"],
+        )
+
+    def test_stops_at_a_leaf_block_and_keeps_the_labels_so_far(self):
+        block = blocks.StructBlock([("title", blocks.CharBlock())])
+
+        self.assertEqual(block_label_path(block, ["title", "extra"]), ["Title"])
+
+    def test_leaf_block_has_no_labels(self):
+        self.assertEqual(block_label_path(blocks.CharBlock(), ["extra"]), [])
+
+    def test_stops_at_an_unknown_child_and_keeps_the_labels_so_far(self):
+        block = blocks.StructBlock(
+            [("section", blocks.StructBlock([("title", blocks.CharBlock())]))]
+        )
+
+        self.assertEqual(
+            block_label_path(block, ["section", "removed_block", "title"]),
+            ["Section"],
         )
 
 
