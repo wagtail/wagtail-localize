@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The translation editor's segment headings show the whole path of nested blocks, separated by arrows like the admin breadcrumbs, instead of only the first nested block's label. Segments inside a StreamBlock or StructBlock nested in another block now say which block they belong to.
+
 ## [1.15] - 2026-11-23
 
 ### Added
