@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Fix missing chooser widgets in the translation editor for page, image, document and snippet choosers (and URL or email fields) inside a StructBlock, StreamBlock or ImageBlock nested in a ListBlock that is itself inside another ListBlock.
+
 ## [1.15] - 2026-11-23
 
 ### Added
