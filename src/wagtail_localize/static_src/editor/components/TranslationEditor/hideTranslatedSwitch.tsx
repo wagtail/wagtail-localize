@@ -61,7 +61,17 @@ export const getTranslatedSegmentIds = ({
 // remembered, the same fallback Wagtail uses.
 const STORAGE_KEY = 'wagtail-localize:hide-translated';
 
+// The slot the edit_translation.html template leaves in the page header,
+// which sits outside the editor's own root element.
+const getSwitchSlot = () =>
+    document.querySelector('.js-translation-editor-header-tools');
+
 export const readHideTranslated = (): boolean => {
+    // A template override without the slot can't show the switch, so a
+    // remembered "on" must not hide segments the user can't bring back
+    if (!getSwitchSlot()) {
+        return false;
+    }
     try {
         return localStorage.getItem(STORAGE_KEY) === 'true';
     } catch {
@@ -82,13 +92,11 @@ interface HideTranslatedSwitchProps {
     onChange: (checked: boolean) => void;
 }
 
-// Rendered into the slot the edit_translation.html template leaves in the
-// page header, which sits outside the editor's own root element.
 const HideTranslatedSwitch: FunctionComponent<HideTranslatedSwitchProps> = ({
     checked,
     onChange,
 }) => {
-    const slot = document.querySelector('.js-translation-editor-header-tools');
+    const slot = getSwitchSlot();
 
     if (!slot) {
         return null;
