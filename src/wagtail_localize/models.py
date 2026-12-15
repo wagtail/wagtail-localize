@@ -47,6 +47,7 @@ from wagtail.models import (
     AbstractPage,
     DraftStateMixin,
     PageLogEntry,
+    Revision,
     RevisionMixin,
     TranslatableMixin,
     _copy,
@@ -812,7 +813,12 @@ class TranslationSource(models.Model):
                     self.sync_view_restrictions(original, translation)
 
                     if publish:
-                        transaction.on_commit(new_revision.publish)
+                        # Publishing saves tree fields (e.g. numchild) from the
+                        # revision's cached page instance, which is stale if child
+                        # pages were added later in the same transaction.
+                        transaction.on_commit(
+                            lambda: Revision.objects.get(pk=new_revision.pk).publish()
+                        )
 
                 elif isinstance(translation, DraftStateMixin):
                     # We copied another instance which may be live, so we make sure this one matches the desired state

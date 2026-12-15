@@ -5,7 +5,11 @@ from wagtail import VERSION as WAGTAIL_VERSION
 from wagtail.models import Locale
 
 from wagtail_localize.models import Translation, TranslationSource
-from wagtail_localize.operations import TranslationCreator
+from wagtail_localize.operations import (
+    TranslationCreator,
+    translate_object,
+    translate_page_subtree,
+)
 from wagtail_localize.segments import RelatedObjectSegmentValue
 
 
@@ -100,3 +104,23 @@ class TranslationOperationsTest(TestCase):
             0,
             "No Translation object should be created for the default locale",
         )
+
+    def test_translate_page_subtree_keeps_translated_tree_consistent(self):
+        child_page = create_test_page(
+            title="Child page", slug="child-page", parent=self.page
+        )
+        create_test_page(
+            title="Grandchild page", slug="grandchild-page", parent=child_page
+        )
+
+        with self.captureOnCommitCallbacks(execute=True):
+            translate_object(self.page, [self.be_locale], user=self.user)
+            translate_page_subtree(self.page.id, [self.be_locale], None, self.user)
+
+        translated_page = self.page.get_translation(self.be_locale)
+        translated_child_page = child_page.get_translation(self.be_locale)
+
+        self.assertTrue(translated_page.live)
+        self.assertEqual(translated_page.numchild, 1)
+        self.assertEqual(translated_child_page.numchild, 1)
+        self.assertEqual(Page.find_problems(), ([], [], [], [], []))
