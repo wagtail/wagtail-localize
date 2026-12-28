@@ -110,7 +110,9 @@ const EditorFooter: FunctionComponent<EditorProps> = ({
                 <Icon name="upload" className={'button-longrunning__icon'} />
                 <Icon name="spinner" />
                 <em data-w-progress-target="label">
-                    {gettext('Publish in ') + locale.displayName}
+                    {gettext('Publish in ').trimEnd() +
+                        ' ' +
+                        locale.displayName}
                 </em>
             </button>
         );
