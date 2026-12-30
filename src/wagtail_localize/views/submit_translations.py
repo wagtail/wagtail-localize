@@ -247,7 +247,7 @@ class SubmitSnippetTranslationView(SubmitTranslationView):
             pk = translated_snippet.pk
 
         return reverse(
-            f"wagtailsnippets_{self.kwargs['app_label']}_{self.kwargs['model_name']}:edit",
+            self.object.snippet_viewset.get_url_name("edit"),
             args=[quote(pk)],
         )
 

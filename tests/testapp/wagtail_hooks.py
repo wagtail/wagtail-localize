@@ -14,9 +14,17 @@ except ImportError:
         modeladmin_register,
     )
 
+from wagtail.snippets.models import register_snippet
+from wagtail.snippets.views.snippets import SnippetViewSet
+
 from wagtail_localize.modeladmin.options import TranslatableModelAdmin
 
-from .models import NonTranslatableModel, TestModel
+from .models import (
+    NonTranslatableModel,
+    NonTranslatableSnippet,
+    TestCustomNamespaceSnippet,
+    TestModel,
+)
 
 
 if settings.USE_CUSTOM_PAGE_MODEL:
@@ -47,3 +55,18 @@ class NonTranslatableModelAdmin(ModelAdmin):
 class ModelAdminAdmin(ModelAdminGroup):
     items = (TestPageAdmin, TestModelAdmin, NonTranslatableModelAdmin)
     menu_label = "Model Admin"
+
+
+class TestCustomNamespaceSnippetViewSet(SnippetViewSet):
+    model = TestCustomNamespaceSnippet
+    admin_url_namespace = "custom_namespace"
+    chooser_admin_url_namespace = "custom_namespace_chooser"
+
+
+class NonTranslatableSnippetViewSet(SnippetViewSet):
+    model = NonTranslatableSnippet
+    chooser_admin_url_namespace = "non_translatable_chooser"
+
+
+register_snippet(TestCustomNamespaceSnippetViewSet)
+register_snippet(NonTranslatableSnippetViewSet)
