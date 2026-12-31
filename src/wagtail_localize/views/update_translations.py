@@ -102,7 +102,7 @@ class UpdateTranslationsView(SingleObjectMixin, TemplateView):
 
         elif instance._meta.model in get_snippet_models():
             return reverse(
-                f"wagtailsnippets_{instance._meta.app_label}_{instance._meta.model_name}:edit",
+                instance.snippet_viewset.get_url_name("edit"),
                 args=[quote(instance.pk)],
             )
 
@@ -117,7 +117,7 @@ class UpdateTranslationsView(SingleObjectMixin, TemplateView):
 
         elif instance._meta.model in get_snippet_models():
             return reverse(
-                f"wagtailsnippets_{instance._meta.app_label}_{instance._meta.model_name}:edit",
+                instance.snippet_viewset.get_url_name("edit"),
                 args=[quote(instance.pk)],
             )
 

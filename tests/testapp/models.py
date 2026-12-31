@@ -131,8 +131,21 @@ class TestParentalSnippet(TranslatableMixin, ClusterableModel):
     translatable_fields = [SynchronizedField("field")]
 
 
-@register_snippet
+class TestCustomNamespaceSnippet(TranslatableMixin, models.Model):
+    # Registered in wagtail_hooks.py with custom admin URL namespaces
+    field = models.TextField()
+    snippet = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    translatable_fields = [
+        TranslatableField("field"),
+        SynchronizedField("snippet"),
+    ]
+
+
 class NonTranslatableSnippet(models.Model):
+    # Registered in wagtail_hooks.py with a custom chooser_admin_url_namespace
     field = models.TextField()
 
     def __str__(self):

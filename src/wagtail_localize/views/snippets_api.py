@@ -14,7 +14,7 @@ class BaseSnippetSerializer(serializers.ModelSerializer):
 
     def get_edit_url(self, instance):
         return reverse(
-            f"wagtailsnippets_{instance._meta.app_label}_{instance._meta.model_name}:edit",
+            instance.snippet_viewset.get_url_name("edit"),
             args=[quote(instance.pk)],
         )
 

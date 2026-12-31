@@ -333,7 +333,9 @@ def get_segment_location_info(
 
             elif issubclass(field.related_model, tuple(get_snippet_models())):
                 chooser_url = reverse(
-                    f"wagtailsnippetchoosers_{field.related_model._meta.app_label}_{field.related_model._meta.model_name}:choose"
+                    field.related_model.snippet_viewset.chooser_viewset.get_url_name(
+                        "choose"
+                    )
                 )
                 return {
                     "type": "snippet_chooser",
@@ -375,7 +377,9 @@ def get_segment_location_info(
 
         elif isinstance(block, SnippetChooserBlock):
             chooser_url = reverse(
-                f"wagtailsnippetchoosers_{block.target_model._meta.app_label}_{block.target_model._meta.model_name}:choose"
+                block.target_model.snippet_viewset.chooser_viewset.get_url_name(
+                    "choose"
+                )
             )
             return {
                 "type": "snippet_chooser",
@@ -737,7 +741,7 @@ def edit_translation(request, translation: Translation, instance):
 
         elif instance._meta.model in get_snippet_models():
             return reverse(
-                f"wagtailsnippets_{instance._meta.app_label}_{instance._meta.model_name}:edit",
+                instance.snippet_viewset.get_url_name("edit"),
                 args=[quote(instance.pk)],
             )
 
@@ -752,7 +756,7 @@ def edit_translation(request, translation: Translation, instance):
             return reverse("wagtailadmin_pages:delete", args=[instance.id])
         elif instance._meta.model in get_snippet_models():
             return reverse(
-                f"wagtailsnippets_{instance._meta.app_label}_{instance._meta.model_name}:delete",
+                instance.snippet_viewset.get_url_name("delete"),
                 args=[quote(instance.pk)],
             )
 
@@ -1174,7 +1178,7 @@ def restart_translation(request, translation, instance):
     elif instance._meta.model in get_snippet_models():
         return redirect(
             reverse(
-                f"wagtailsnippets_{instance._meta.app_label}_{instance._meta.model_name}:edit",
+                instance.snippet_viewset.get_url_name("edit"),
                 args=[quote(instance.pk)],
             )
         )
