@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:878
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:925
 msgid "[DELETED]"
 msgstr ""
 
@@ -14,24 +14,24 @@ msgstr ""
 msgid "Applying editor lock"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:439
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:612
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:498
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:667
 msgid "Cancel"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:762
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:817
 msgid "Change %s"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:728
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:783
 msgid "Change document"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:697
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:752
 msgid "Change image"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:666
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:721
 msgid "Change page"
 msgstr ""
 
@@ -73,9 +73,9 @@ msgstr ""
 msgid "Download PO file and input translations offline"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:502
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:636
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:886
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:561
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:691
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:933
 msgid "Edit"
 msgstr ""
 
@@ -115,7 +115,7 @@ msgstr ""
 msgid "Lock"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:861
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:912
 msgid "Not translated"
 msgstr ""
 
@@ -137,21 +137,21 @@ msgstr ""
 msgid "Removing editor lock"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:787
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:842
 msgid "Revert to %s version"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:444
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:615
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:503
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:670
 msgid "Save"
 msgstr ""
 
 #: src/wagtail_localize/static_src/editor/components/TranslationEditor/reducer.ts:115
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:460
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:519
 msgid "Saving..."
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:846
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:897
 msgid "segments translated"
 msgstr ""
 
@@ -171,8 +171,8 @@ msgstr ""
 msgid "There are unsaved segments. Please save or cancel them before leaving."
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:502
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:895
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:561
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:942
 msgid "Translate"
 msgstr ""
 
@@ -200,6 +200,6 @@ msgstr ""
 msgid "Upload translated PO file to submit translations"
 msgstr ""
 
-#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:585
+#: src/wagtail_localize/static_src/editor/components/TranslationEditor/segments.tsx:640
 msgid "Uses %s version"
 msgstr ""

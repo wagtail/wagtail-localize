@@ -70,7 +70,7 @@ export interface SegmentCommon {
         tab: string;
         field: string;
         blockId: string | null;
-        subField: string | null;
+        subFieldPath: string[];
         helpText: string;
         widget: PageChooserWidget | SnippetChooserWidget | OtherWidgets;
     };

@@ -314,6 +314,65 @@ const SegmentFieldLabel = styled.h4`
     padding-left: 20px;
 `;
 
+// Flex rows centre the separators on the labels and only the last label is bold,
+// like the admin breadcrumbs
+const SegmentFieldPathLabel = styled(SegmentFieldLabel)`
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-weight: normal;
+`;
+
+// Keeps each label together with the separator in front of it. A label moves to the
+// next row whole, and only wraps inside itself when it is wider than the whole row
+const SegmentFieldPathItem = styled.span`
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &:last-child {
+        font-weight: bold;
+    }
+`;
+
+const SegmentFieldPathSeparator = styled.span`
+    display: inline-flex;
+    margin: 0 0.5rem;
+
+    .icon {
+        width: 1rem;
+        height: 1rem;
+    }
+`;
+
+interface SegmentFieldPathProps {
+    labels: string[];
+}
+
+const SegmentFieldPath: FunctionComponent<SegmentFieldPathProps> = ({
+    labels,
+}) => {
+    if (labels.length === 0) {
+        return null;
+    }
+
+    return (
+        <SegmentFieldPathLabel>
+            {labels.map((label, index) => (
+                <SegmentFieldPathItem key={index}>
+                    {index > 0 && (
+                        <SegmentFieldPathSeparator>
+                            <Icon name="arrow-right" />
+                        </SegmentFieldPathSeparator>
+                    )}
+                    {label}
+                </SegmentFieldPathItem>
+            ))}
+        </SegmentFieldPathLabel>
+    );
+};
+
 const SegmentSource = styled.p`
     padding: 15px 20px;
     font-style: italic;
@@ -522,11 +581,7 @@ const EditorStringSegment: FunctionComponent<EditorStringSegmentProps> = ({
 
     return (
         <li className={className}>
-            {segment.location.subField && (
-                <SegmentFieldLabel>
-                    {segment.location.subField}
-                </SegmentFieldLabel>
-            )}
+            <SegmentFieldPath labels={segment.location.subFieldPath} />
             <SegmentSource className={valueClassName}>
                 {segment.source}
             </SegmentSource>
@@ -799,11 +854,7 @@ const EditorSynchronisedValueSegment: FunctionComponent<
 
     return (
         <li className={className}>
-            {segment.location.subField && (
-                <SegmentFieldLabel>
-                    {segment.location.subField}
-                </SegmentFieldLabel>
-            )}
+            <SegmentFieldPath labels={segment.location.subFieldPath} />
             <SegmentValue>{value}</SegmentValue>
             <SegmentToolbar>
                 <li>{comment}</li>
@@ -866,11 +917,7 @@ const EditorRelatedObjectSegment: FunctionComponent<
 
     return (
         <li>
-            {segment.location.subField && (
-                <SegmentFieldLabel>
-                    {segment.location.subField}
-                </SegmentFieldLabel>
-            )}
+            <SegmentFieldPath labels={segment.location.subFieldPath} />
             <SegmentValue>
                 <p>
                     {segment.source

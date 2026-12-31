@@ -280,6 +280,29 @@ class FieldHasNoEditPanelError(KeyError):
     pass
 
 
+def block_label_path(block, path_components):
+    """
+    Returns the labels of the blocks nested below ``block`` along the given field path,
+    outermost first. ListBlock items add no label of their own.
+    """
+    labels = []
+    for component in path_components:
+        if isinstance(block, blocks.ListBlock):
+            block = block.child_block
+            continue
+
+        if not isinstance(block, blocks.StructBlock | blocks.StreamBlock):
+            break
+
+        block = block.child_blocks.get(component)
+        if block is None:
+            break
+
+        labels.append(capfirst(block.label))
+
+    return labels
+
+
 def get_segment_location_info(
     source_instance, tab_helper, content_path, field_path, widget=False
 ):
@@ -419,24 +442,12 @@ def get_segment_location_info(
         block_type_name = field_path_components[1]
         block_type = field.stream_block.child_blocks[block_type_name]
 
-        if isinstance(block_type, blocks.StructBlock | blocks.StreamBlock):
-            block_field_name = field_path_components[2]
-            block_field = block_type.child_blocks[block_field_name].label
-            content_components = field_path_components[2:]
-        elif isinstance(block_type, blocks.ListBlock):
-            block_field = None
-            content_components = None
-            if isinstance(
-                block_type.child_block, blocks.StructBlock | blocks.StreamBlock
-            ):
-                block_field_name = field_path_components[3]
-                block_field = block_type.child_block.child_blocks[
-                    block_field_name
-                ].label
-                content_components = field_path_components[2:]
-        else:
-            block_field = None
-            content_components = None
+        container_types = blocks.StructBlock | blocks.StreamBlock
+        has_nested_blocks = isinstance(block_type, container_types) or (
+            isinstance(block_type, blocks.ListBlock)
+            and isinstance(block_type.child_block, container_types)
+        )
+        content_components = field_path_components[2:] if has_nested_blocks else None
 
         return {
             "tab": tab,
@@ -444,7 +455,7 @@ def get_segment_location_info(
             "order": order,
             "blockId": content_path_components[1],
             "fieldHelpText": "",
-            "subField": block_field,
+            "subFieldPath": block_label_path(block_type, field_path_components[2:]),
             "widget": widget_from_block(block_type, content_components)
             if widget
             else None,
@@ -463,9 +474,9 @@ def get_segment_location_info(
             "order": order,
             "blockId": content_path_components[1],
             "fieldHelpText": getattr(child_field, "help_text", ""),
-            "subField": capfirst(child_field.verbose_name)
+            "subFieldPath": [capfirst(child_field.verbose_name)]
             if hasattr(child_field, "verbose_name")
-            else None,
+            else [],
             "widget": widget_from_field(child_field) if widget else None,
         }
 
@@ -476,7 +487,7 @@ def get_segment_location_info(
             "order": order,
             "blockId": None,
             "fieldHelpText": getattr(field, "help_text", ""),
-            "subField": None,
+            "subFieldPath": [],
             "widget": widget_from_field(field) if widget else None,
         }
 
