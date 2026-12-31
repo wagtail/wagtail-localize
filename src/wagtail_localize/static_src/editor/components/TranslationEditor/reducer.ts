@@ -194,6 +194,8 @@ export function reducer(state: EditorState, action: EditorAction) {
                     action.segmentId,
                     Object.assign({}, override, {
                         isSaving: false,
+                        isErrored: true,
+                        comment: gettext('Server error'),
                     })
                 );
             }
